@@ -4,7 +4,7 @@
    - Brain     : Claude API using the user's OWN key (stored only on this phone).
    Without a key it still works in a simple "search & read aloud" mode. */
 'use strict';
-window.V_assistant = 7;
+window.V_assistant = 8;
 (function () {
   const CFG_KEY = 'hadeesNotebook.ai.v1';
   const cfg = Object.assign({ key: '', model: 'claude-sonnet-5-5', lang: 'ml-IN', speak: true, autoOpen: true, web: true, wake: false, wakeWords: 'assistant, അസിസ്റ്റന്റ്, ഹേ ഹദീസ്, يا مساعد' }, (() => { try { return JSON.parse(localStorage.getItem(CFG_KEY)) || {}; } catch { return {}; } })());
@@ -41,7 +41,7 @@ window.V_assistant = 7;
   function build() {
     el.innerHTML = `
       <div class="ai-head"><div><h2>✦ Assistant</h2><small id="ai_state">${cfg.key ? 'Premium AI on' : 'Basic mode – add AI key in ⚙'}</small></div>
-        <div style="display:flex;gap:8px"><button class="icon-btn ai-off" id="ai_off" title="Turn assistant off">⏻</button><button class="icon-btn" id="ai_set">⚙</button><button class="icon-btn" id="ai_close">✕</button></div></div>
+        <div style="display:flex;gap:8px"><button class="icon-btn" id="ai_set">⚙</button><button class="icon-btn" id="ai_close">✕</button></div></div>
       <div class="ai-log" id="ai_log"></div>
       <div class="chips" id="ai_chips"></div>
       <div class="ai-bar">
@@ -50,7 +50,6 @@ window.V_assistant = 7;
         <div class="mic-hint" id="ai_hint">Tap and speak</div>
       </div>`;
     $('#ai_close').onclick = close; $('#ai_set').onclick = settings;
-    $('#ai_off').onclick = () => { cfg.wake = false; saveCfg(); stopWake(); micIssue = false; syncBtn(); close(); toast('Assistant off'); };
     $('#ai_send').onclick = () => { const v = $('#ai_text').value.trim(); if (v) { $('#ai_text').value = ''; ask(v); } };
     $('#ai_text').onkeydown = e => { if (e.key === 'Enter') $('#ai_send').click(); };
     $('#ai_mic').onclick = toggleMic;
@@ -429,11 +428,14 @@ If a request is unclear, ask one short question.`;
 
   /* ---------- wiring ---------- */
   const syncBtn = () => { const b = $('#btnAI'); if (b) { b.classList.toggle('live', !!cfg.wake); b.classList.toggle('warn', !!cfg.wake && micIssue); } };
-  // robot: turns the assistant ON (green) and opens it; the power button inside the panel turns it OFF
+  // robot = wake-word assistant ON/OFF only (green = listening for the wake word)
   if ($('#btnAI')) $('#btnAI').onclick = () => {
-    if (!cfg.wake) { cfg.wake = true; saveCfg(); startWake(); }
-    syncBtn(); open();
+    if (cfg.wake) { cfg.wake = false; saveCfg(); stopWake(); micIssue = false; syncBtn(); toast('Assistant OFF'); return; }
+    cfg.wake = true; saveCfg(); startWake(); syncBtn();
+    toast('Assistant ON 🟢 – say “' + (cfg.wakeWords.split(',')[0] || 'assistant').trim() + '” + your request');
   };
+  // ✦ = the separate AI chat (type or tap-and-speak)
+  if ($('#btnChat')) $('#btnChat').onclick = () => open();
   syncBtn();
   if (pill()) pill().onclick = () => open();
   build();
