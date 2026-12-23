@@ -22,9 +22,10 @@
   function banner(msg){var b=document.getElementById('errbar');if(!b){b=document.createElement('div');b.id='errbar';b.style.cssText='position:fixed;left:0;right:0;top:0;z-index:99999;background:#b3392f;color:#fff;padding:10px 14px;font:13px/1.5 system-ui,sans-serif;direction:ltr;text-align:left;white-space:pre-wrap';(document.body||document.documentElement).appendChild(b);}b.textContent+=msg+'\n';}
   addEventListener('error',function(e){banner('⚠ '+(e.message||'error')+'\n   '+String(e.filename||'').split('/').pop()+':'+(e.lineno||''));});
   addEventListener('unhandledrejection',function(e){banner('⚠ '+(e.reason&&e.reason.message||e.reason));});
-  addEventListener('load',function(){var need={'app.js':'V_app','masala.js':'V_masala','assistant.js':'V_assistant'},bad=[];for(var f in need)if(window[need[f]]!==7)bad.push(f);if(bad.length)banner('⚠ Old or missing file(s): '+bad.join(', ')+'\nUpload ALL files of the latest version, then clear site data.');});
+  addEventListener('load',function(){var need={'app.js':['V_app',7],'masala.js':['V_masala',7],'assistant.js':['V_assistant',8]},bad=[];for(var f in need)if(window[need[f][0]]!==need[f][1])bad.push(f);if(bad.length)banner('⚠ Old or missing file(s): '+bad.join(', ')+'\nUpload ALL files of the latest version, then clear site data.');});
 })();
 </script>
+<style>@media(max-width:430px){.icon-btn{width:36px;height:36px;font-size:16px}.top-actions{gap:6px}.pill{padding:6px 10px;font-size:12px}}</style>
 </head>
 <body>
 <header id="top">
@@ -35,7 +36,8 @@
     </div>
     <div class="top-actions">
       <button id="btnInstall" class="pill" hidden>⬇ Install</button>
-      <button id="btnAI" class="icon-btn robot" aria-label="Assistant on/off" title="Assistant on/off">🤖<i class="dot"></i></button>
+      <button id="btnChat" class="icon-btn ai" aria-label="AI chat" title="AI chat">✦</button>
+      <button id="btnAI" class="icon-btn robot" aria-label="Assistant on/off" title="Wake-word assistant ON/OFF">🤖<i class="dot"></i></button>
       <button id="btnEdit" class="icon-btn" aria-label="Edit mode" title="Edit mode">✎</button>
       <button id="btnSettings" class="icon-btn" aria-label="Settings" title="Backup & settings">⚙</button>
     </div>
@@ -65,6 +67,6 @@
 <div id="ai" dir="ltr" inert></div>
 <script src="app.js?v=7"></script>
 <script src="masala.js?v=7"></script>
-<script src="assistant.js?v=7"></script>
+<script src="assistant.js?v=8"></script>
 </body>
 </html>
